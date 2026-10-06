@@ -1,0 +1,85 @@
+data_RET-cis
+#
+_chem_comp.id RET-cis
+_chem_comp.name RETINAL
+_chem_comp.type non-polymer
+_chem_comp.formula 'C20 H28 O'
+_chem_comp.mon_nstd_parent_comp_id ?
+_chem_comp.pdbx_synonyms ?
+_chem_comp.formula_weight 284.436
+#
+loop_
+_chem_comp_atom.comp_id 
+_chem_comp_atom.atom_id 
+_chem_comp_atom.alt_atom_id 
+_chem_comp_atom.type_symbol 
+_chem_comp_atom.charge 
+_chem_comp_atom.pdbx_align 
+_chem_comp_atom.pdbx_aromatic_flag 
+_chem_comp_atom.pdbx_leaving_atom_flag 
+_chem_comp_atom.pdbx_stereo_config 
+_chem_comp_atom.pdbx_backbone_atom_flag 
+_chem_comp_atom.pdbx_n_terminal_atom_flag 
+_chem_comp_atom.pdbx_c_terminal_atom_flag 
+_chem_comp_atom.model_Cartn_x 
+_chem_comp_atom.model_Cartn_y 
+_chem_comp_atom.model_Cartn_z 
+_chem_comp_atom.pdbx_model_Cartn_x_ideal 
+_chem_comp_atom.pdbx_model_Cartn_y_ideal 
+_chem_comp_atom.pdbx_model_Cartn_z_ideal 
+_chem_comp_atom.pdbx_component_atom_id 
+_chem_comp_atom.pdbx_component_comp_id 
+_chem_comp_atom.pdbx_ordinal 
+RET-cis C1   C1   C 0 1 N N N N N N  9.443 81.331 20.836  9.443 81.331 20.836 C1   RET-cis 1  
+RET-cis C2   C2   C 0 1 N N N N N N 10.541 80.438 21.428 10.541 80.438 21.428 C2   RET-cis 2  
+RET-cis C3   C3   C 0 1 N N N N N N 10.120 78.992 21.593 10.120 78.992 21.593 C3   RET-cis 3  
+RET-cis C4   C4   C 0 1 N N N N N N  9.674 78.413 20.277  9.674 78.413 20.277 C4   RET-cis 4  
+RET-cis C5   C5   C 0 1 N N N N N N  8.708 79.294 19.538  8.708 79.294 19.538 C5   RET-cis 5  
+RET-cis C6   C6   C 0 1 N N N N N N  8.693 80.628 19.702  8.693 80.628 19.702 C6   RET-cis 6  
+RET-cis C7   C7   C 0 1 N N N N N N  7.975 81.552 18.875  7.975 81.552 18.875 C7   RET-cis 7  
+RET-cis C8   C8   C 0 1 N N N N N N  7.819 81.650 17.557  7.819 81.650 17.557 C8   RET-cis 8  
+RET-cis C9   C9   C 0 1 N N N N N N  7.098 82.731 16.910  7.098 82.731 16.910 C9   RET-cis 9  
+RET-cis C10  C10  C 0 1 N N N N N N  7.042 82.793 15.561  7.042 82.793 15.561 C10  RET-cis 10 
+RET-cis C11  C11  C 0 1 N N N N N N  8.117 82.640 14.657  8.117 82.640 14.657 C11  RET-cis 11 
+RET-cis C12  C12  C 0 1 N N N N N N  7.995 82.662 13.329  7.995 82.662 13.329 C12  RET-cis 12 
+RET-cis C13  C13  C 0 1 N N N N N N  9.086 82.510 12.399  9.086 82.510 12.399 C13  RET-cis 13 
+RET-cis C14  C14  C 0 1 N N N N N N  8.838 82.431 11.075  8.838 82.431 11.075 C14  RET-cis 14 
+RET-cis C15  C15  C 0 1 N Y N N N N  9.970 82.307 10.200  9.970 82.307 10.200 C15  RET-cis 15 
+RET-cis C16  C16  C 0 1 N N N N N N  8.466 81.727 21.945  8.466 81.727 21.945 C16  RET-cis 16 
+RET-cis C17  C17  C 0 1 N N N N N N 10.116 82.600 20.306 10.116 82.600 20.306 C17  RET-cis 17 
+RET-cis C18  C18  C 0 1 N N N N N N  7.789 78.535 18.616  7.789 78.535 18.616 C18  RET-cis 18 
+RET-cis C19  C19  C 0 1 N N N N N N  6.496 83.779 17.789  6.496 83.779 17.789 C19  RET-cis 19 
+RET-cis C20  C20  C 0 1 N N N N N N 10.473 82.452 12.967 10.473 82.452 12.967 C20  RET-cis 20 
+#
+loop_
+_chem_comp_bond.atom_id_1
+_chem_comp_bond.atom_id_2
+_chem_comp_bond.comp_id
+_chem_comp_bond.value_order
+_chem_comp_bond.pdbx_ordinal
+_chem_comp_bond.pdbx_stereo_config
+_chem_comp_bond.pdbx_aromatic_flag
+C1 C2 RET-cis SING 1 N N 
+C1 C6 RET-cis SING 2 N N 
+C1 C16 RET-cis SING 3 N N 
+C1 C17 RET-cis SING 4 N N 
+C2 C3 RET-cis SING 5 N N 
+C3 C4 RET-cis SING 6 N N 
+C4 C5 RET-cis SING 7 N N 
+C5 C6 RET-cis DOUB 8 N N 
+C5 C18 RET-cis SING 9 N N 
+C6 C7 RET-cis SING 10 N N 
+C7 C8 RET-cis DOUB 11 E N 
+C8 C9 RET-cis SING 12 N N 
+C9 C10 RET-cis DOUB 13 E N 
+C9 C19 RET-cis SING 14 N N 
+C10 C11 RET-cis SING 15 N N 
+C11 C12 RET-cis DOUB 16 E N 
+C12 C13 RET-cis SING 17 N N 
+C13 C14 RET-cis DOUB 18 E N 
+C13 C20 RET-cis SING 19 N N 
+C14 C15 RET-cis SING 20 N N 
+#
+_pdbx_chem_comp_descriptor.type SMILES_CANONICAL
+_pdbx_chem_comp_descriptor.descriptor ?
+#
