@@ -11,70 +11,23 @@ A start to finish pipeline for creating light responsive heterodimers. The steps
 
 ----
 
-## System requirements
-
-### Hardware
-
-- A CUDA-compatible NVIDIA GPU is required for RFdiffusionAA, LigandMPNN, AF2 and AF3. Tested on NVIDIA L40S (48 GB) and H100 GPUs.
-- The pipeline submits its GPU jobs to a [slurm](https://slurm.schedmd.com/) cluster. The default jobs ask for 1 GPU, 8 CPUs and 12-32 GB RAM each.
-- Disk space: ~35 GB for the `Sparc` environment, ~13 GB for `Sparc_AF3`, ~5.3 GB of AF2 weights, ~14 GB for the RFdiffusionAA container and weights, and ~630 GB for the AF3 genetic databases (only needed if you install AF3 yourself; the pipeline runs AF3 in single-sequence mode).
-
-### Operating system
-
-- Linux only (x86_64). Tested on Red Hat Enterprise Linux 9.4 (kernel 5.14).
-
-### Software dependencies
-
-| Dependency | Tested version |
-|---|---|
-| conda (or mamba) | conda 24.7.1 |
-| slurm | 24.11.5 |
-| apptainer (for RFdiffusionAA) | 1.4.5 |
-| CUDA | 12.4 (driver); conda env built with `--cuda 12.4` |
-
-Main packages installed by `install_sparc.sh` into the `Sparc` environment (tested versions):
-
-| Package | Version | Package | Version |
-|---|---|---|---|
-| python | 3.10.12 | pyrosetta | 2026.39 |
-| jax / jaxlib (CUDA) | 0.6.0 | pytorch (CUDA) | 2.7.1 |
-| dm-haiku | 0.0.17 | flax | 0.9.0 |
-| optax | 0.2.8 | chex | 0.1.90 |
-| ColabDesign | 1.1.3 | numpy | 1.26.4 |
-| pandas | 2.3.3 | scipy | 1.15.2 |
-| biopython | 1.88 | prody | 2.6.1 |
-| rdkit | 2026.03.6 | openmm / pdbfixer | 8.6.0 / 1.12 |
-| cudnn | 9.10.2 | cuda-nvcc | 12.9 |
-
-External tools (tested versions):
-
-| Tool | Version |
-|---|---|
-| RFdiffusion-All-Atom | `rf_se3_diffusion.sif` container and `RFDiffusionAA_paper_weights.pt` |
-| LigandMPNN | LPDI-EPFL fork (batch symmetry residues/weights); checkpoint `ligandmpnn_v_32_030_25.pt` |
-| AlphaFold2 | ColabDesign 1.1.3 with the `alphafold_params_2022-12-06` weights |
-| AlphaFold3 | 3.0.1, python 3.12, HMMER 3.4, jax 0.4.34 |
-
-----
-
 ## Installation
-
-Clone this repository:
-
-```bash
-git clone https://github.com/LPDI-EPFL/sparc
-cd sparc
-```
 
 SPARC requires a CUDA-compatible NVIDIA graphics card to run (see [System requirements](#system-requirements)). It was tested with CUDA version 12.4 on H100 and L40S graphics cards.
 
 Installation can be done through Conda, or an alternative package manager such as Mamba. Note that this script installs PyRosetta, which requires a licence for commercial use.
 
-Run `install_sparc.sh` from the repository root, where the pipeline looks for the software by default (to install it elsewhere, run the script from that directory and set `SPARC_SOFTWARE_DIR` to it before starting jupyter). It creates the `Sparc` conda environment (Python packages, PyRosetta and ColabDesign), registers it as the `Sparc` jupyter kernel, and downloads the AF2 weights into `params/` (approx 5.3 GB):
+To install:
 
 ```bash
+git clone https://github.com/LPDI-EPFL/sparc
+cd sparc
 bash install_sparc.sh --cuda 12.4 --pkg_manager conda
 ```
+
+Default installation takes approximately 20 - 30 minutes.
+
+The install creates the `Sparc` conda environment (Python packages, PyRosetta and ColabDesign), and downloads the AF2 weights into `params/` (approx 5.3 GB).
 
 This pipeline relies on software made by many other amazing people:
 
@@ -101,6 +54,8 @@ To install everything:
 bash install_sparc.sh --cuda 12.4 --pkg_manager conda -l -r -a
 ```
 
+The full installation (with all dependencies) can take 1 - 2 hours.
+
 AlphaFold3 needs two more steps that the script cannot do for you:
 
 - The model weights must be requested from Google, see [Obtaining Model Parameters](https://github.com/google-deepmind/alphafold3#obtaining-model-parameters), and placed in `alphafold3/models/`.
@@ -110,23 +65,7 @@ Once installed, activate the environment with `conda activate Sparc`. The pipeli
 
 By default, the many large intermediate files are written to `working/` in the repository. On a cluster, point this to a scratch filesystem with `SPARC_WORKING_DIR`, or by setting `working_dir` in `params.py`.
 
-### Typical install time
-
-Rough estimates for a node with a ~100 Mbit/s-1 Gbit/s connection. Most of the time goes to the conda solve and to downloading weights and containers, so they vary a lot with network speed and with whether you use mamba, which solves much faster.
-
-| Part | Download | Approx. time |
-|---|---|---|
-| `Sparc` environment (conda packages, PyRosetta, ColabDesign, jupyter kernel) | several GB of packages | 20-45 min (10-20 min with mamba) |
-| AF2 weights | 5.3 GB | 5-15 min |
-| LigandMPNN (`-l`) | ~120 MB weights | 1-3 min |
-| RFdiffusion-All-Atom (`-r`) | 12.7 GB container + 1.3 GB weights | 15-40 min |
-| AlphaFold3 (`-a`), environment and `build_data` | ~1-2 GB | 15-30 min |
-| **Default install** | | **~30-60 min** |
-| **Everything (`-l -r -a`)** | | **~1-2 h** |
-
-Not included: getting the AF3 weights from Google (manual request) and the optional AF3 databases (~630 GB, several hours). `install_sparc.sh` prints its own run time when it finishes.
-
-----
+---
 
 ## Running the pipeline
 
@@ -235,3 +174,50 @@ For this, we measure whether the retinal is in the correct conformation in the i
 
 We also perform several measurements to check that the ligand binding site is still arranged properly.
 
+---
+
+## System requirements and tested versions
+
+### Hardware
+
+- A CUDA-compatible NVIDIA GPU is required for RFdiffusionAA, LigandMPNN, AF2 and AF3. Tested on NVIDIA L40S (48 GB) and H100 GPUs.
+- The pipeline submits its GPU jobs to a [slurm](https://slurm.schedmd.com/) cluster. The default jobs ask for 1 GPU, 8 CPUs and 12-32 GB RAM each.
+- Disk space: ~35 GB for the `Sparc` environment, ~13 GB for `Sparc_AF3`, ~5.3 GB of AF2 weights, ~14 GB for the RFdiffusionAA container and weights, and ~630 GB for the AF3 genetic databases (only needed if you install AF3 yourself; the pipeline runs AF3 in single-sequence mode).
+
+### Operating system
+
+- Linux only (x86_64). Tested on Red Hat Enterprise Linux 9.4 (kernel 5.14).
+
+### Software dependencies
+
+| Dependency | Tested version |
+|---|---|
+| conda (or mamba) | conda 24.7.1 |
+| slurm | 24.11.5 |
+| apptainer (for RFdiffusionAA) | 1.4.5 |
+| CUDA | 12.4 (driver); conda env built with `--cuda 12.4` |
+
+Main packages installed by `install_sparc.sh` into the `Sparc` environment (tested versions):
+
+| Package | Version | Package | Version |
+|---|---|---|---|
+| python | 3.10.12 | pyrosetta | 2026.39 |
+| jax / jaxlib (CUDA) | 0.6.0 | pytorch (CUDA) | 2.7.1 |
+| dm-haiku | 0.0.17 | flax | 0.9.0 |
+| optax | 0.2.8 | chex | 0.1.90 |
+| ColabDesign | 1.1.3 | numpy | 1.26.4 |
+| pandas | 2.3.3 | scipy | 1.15.2 |
+| biopython | 1.88 | prody | 2.6.1 |
+| rdkit | 2026.03.6 | openmm / pdbfixer | 8.6.0 / 1.12 |
+| cudnn | 9.10.2 | cuda-nvcc | 12.9 |
+
+External tools (tested versions):
+
+| Tool | Version |
+|---|---|
+| RFdiffusion-All-Atom | `rf_se3_diffusion.sif` container and `RFDiffusionAA_paper_weights.pt` |
+| LigandMPNN | LPDI-EPFL fork (batch symmetry residues/weights); checkpoint `ligandmpnn_v_32_030_25.pt` |
+| AlphaFold2 | ColabDesign 1.1.3 with the `alphafold_params_2022-12-06` weights |
+| AlphaFold3 | 3.0.1, python 3.12, HMMER 3.4, jax 0.4.34 |
+
+----
