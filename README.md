@@ -147,23 +147,11 @@ The whole pipeline is run from one notebook, `run_sparc_design.ipynb` (kernel: `
 
 ### Expected run time (demo batch)
 
-The demo is the test run (`TEST_RUN = True`) on the 13 example structures in `input/01_input_structure/`: 10 RFdiffusionAA tasks (20 backbones), 2 LigandMPNN sequences per design, a permissive AF2 filter, and 2 designs predicted with AF3. The times below were measured on NVIDIA L40S GPUs with free slurm nodes. They include model loading and JIT compilation, but not queue time.
+The demo is the test run (`TEST_RUN = True`) on the 13 example structures in `input/01_input_structure/`: 10 RFdiffusionAA tasks (20 backbones), 2 LigandMPNN sequences per design, a permissive AF2 filter, and 2 designs predicted with AF3.
 
-| Step | Where | Demo batch | Approx. time |
-|---|---|---|---|
-| 1. Backbone generation: retinal isomerisation + sweep setup | notebook (CPU) | 13 structures | < 5 s |
-| 1. RFdiffusionAA | slurm, 10 GPU tasks in parallel | 20 backbones (2 per task) | 2-3 min per task, ~2-8 min wall time |
-| 2. Backbone scoring and filtering | notebook (CPU) | 20 backbones | ~20 s (~1 s per backbone) |
-| 3. Multistate setup (design positions, LigandMPNN inputs) | notebook (CPU) | 4 designs | < 5 s |
-| 3. LigandMPNN | slurm, 1 GPU task | 2 sequences per design | ~30 s (up to 2 min) |
-| 4. AF2 (monomer + complex) and filtering | slurm, 1 GPU task | ~8 sequences | ~1-2.5 min |
-| 5. AF3 prediction (single-sequence mode) | slurm, 2 GPU tasks (monomer, complex) | 2 designs | ~1.5 min |
-| 6. AF3 analysis and filtering | notebook (CPU) | 2 designs x 2 states | < 5 s |
-| **Total** | | | **~15-20 min** (plus slurm queue time) |
+To run the demo end-to-end should take approximately 15-20 minutes.
 
-The notebook checks slurm every `POLL_SECONDS` (60 s), so each submitted step takes about one minute longer than the job itself.
-
-A full run uses the default sweep, which has 520 RFdiffusionAA tasks (1,040 backbones from the 13 inputs), about 20-25 GPU-hours. Backbone scoring takes ~1 s per backbone (~15-20 min). The run time of the later steps depends on how many designs pass each filter, and the wall time depends mainly on how many GPUs the cluster gives you at once.
+A full run (as used in the original study) has 520 RFdiffusionAA tasks (1,040 backbones from the 13 inputs), totalling about 20-25 GPU-hours. Backbone scoring takes ~1 s per backbone (~15-20 min). The run time of the later steps depends on how many designs pass each filter.
 
 ### Settings
 
