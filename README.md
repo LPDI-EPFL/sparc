@@ -11,6 +11,52 @@ A start to finish pipeline for creating light responsive heterodimers. The steps
 
 ----
 
+## System requirements
+
+### Hardware
+
+- A CUDA-compatible NVIDIA GPU is required for RFdiffusionAA, LigandMPNN, AF2 and AF3. Tested on NVIDIA L40S (48 GB) and H100 GPUs.
+- The pipeline submits its GPU jobs to a [slurm](https://slurm.schedmd.com/) cluster. The default jobs ask for 1 GPU, 8 CPUs and 12-32 GB RAM each.
+- Disk space: ~35 GB for the `Sparc` environment, ~13 GB for `Sparc_AF3`, ~5.3 GB of AF2 weights, ~14 GB for the RFdiffusionAA container and weights, and ~630 GB for the AF3 genetic databases (only needed if you install AF3 yourself; the pipeline runs AF3 in single-sequence mode).
+
+### Operating system
+
+- Linux only (x86_64). Tested on Red Hat Enterprise Linux 9.4 (kernel 5.14).
+
+### Software dependencies
+
+| Dependency | Tested version |
+|---|---|
+| conda (or mamba) | conda 24.7.1 |
+| slurm | 24.11.5 |
+| apptainer (for RFdiffusionAA) | 1.4.5 |
+| CUDA | 12.4 (driver); conda env built with `--cuda 12.4` |
+
+Main packages installed by `install_sparc.sh` into the `Sparc` environment (tested versions):
+
+| Package | Version | Package | Version |
+|---|---|---|---|
+| python | 3.10.12 | pyrosetta | 2026.39 |
+| jax / jaxlib (CUDA) | 0.6.0 | pytorch (CUDA) | 2.7.1 |
+| dm-haiku | 0.0.17 | flax | 0.9.0 |
+| optax | 0.2.8 | chex | 0.1.90 |
+| ColabDesign | 1.1.3 | numpy | 1.26.4 |
+| pandas | 2.3.3 | scipy | 1.15.2 |
+| biopython | 1.88 | prody | 2.6.1 |
+| rdkit | 2026.03.6 | openmm / pdbfixer | 8.6.0 / 1.12 |
+| cudnn | 9.10.2 | cuda-nvcc | 12.9 |
+
+External tools (tested versions):
+
+| Tool | Version |
+|---|---|
+| RFdiffusion-All-Atom | `rf_se3_diffusion.sif` container and `RFDiffusionAA_paper_weights.pt` |
+| LigandMPNN | LPDI-EPFL fork (batch symmetry residues/weights); checkpoint `ligandmpnn_v_32_030_25.pt` |
+| AlphaFold2 | ColabDesign 1.1.3 with the `alphafold_params_2022-12-06` weights |
+| AlphaFold3 | 3.0.1, python 3.12, HMMER 3.4, jax 0.4.34 |
+
+----
+
 ## Installation
 
 Clone this repository:
@@ -20,7 +66,7 @@ git clone https://github.com/LPDI-EPFL/sparc
 cd sparc
 ```
 
-AF2seq requires a CUDA-compatible NVIDIA graphics card to run. This was tested on CUDA version 12.4 on an H100 graphics card.
+SPARC requires a CUDA-compatible NVIDIA graphics card to run (see [System requirements](#system-requirements)). It was tested with CUDA version 12.4 on H100 and L40S graphics cards.
 
 Installation can be done through Conda, or an alternative package manager such as Mamba. Note that this script installs PyRosetta, which requires a licence for commercial use.
 
@@ -64,6 +110,22 @@ Once installed, activate the environment with `conda activate Sparc`. The pipeli
 
 By default, the many large intermediate files are written to `working/` in the repository. On a cluster, point this to a scratch filesystem with `SPARC_WORKING_DIR`, or by setting `working_dir` in `params.py`.
 
+### Typical install time
+
+Rough estimates for a node with a ~100 Mbit/s-1 Gbit/s connection. Most of the time goes to the conda solve and to downloading weights and containers, so they vary a lot with network speed and with whether you use mamba, which solves much faster.
+
+| Part | Download | Approx. time |
+|---|---|---|
+| `Sparc` environment (conda packages, PyRosetta, ColabDesign, jupyter kernel) | several GB of packages | 20-45 min (10-20 min with mamba) |
+| AF2 weights | 5.3 GB | 5-15 min |
+| LigandMPNN (`-l`) | ~120 MB weights | 1-3 min |
+| RFdiffusion-All-Atom (`-r`) | 12.7 GB container + 1.3 GB weights | 15-40 min |
+| AlphaFold3 (`-a`), environment and `build_data` | ~1-2 GB | 15-30 min |
+| **Default install** | | **~30-60 min** |
+| **Everything (`-l -r -a`)** | | **~1-2 h** |
+
+Not included: getting the AF3 weights from Google (manual request) and the optional AF3 databases (~630 GB, several hours). `install_sparc.sh` prints its own run time when it finishes.
+
 ----
 
 ## Running the pipeline
@@ -82,6 +144,26 @@ The whole pipeline is run from one notebook, `run_sparc_design.ipynb` (kernel: `
 - Every step reads its inputs from the files written by the previous step, so after an interruption run the imports and settings cells and continue from the interrupted step.
 - `TEST_RUN = True` (with a separate output directory, see Settings) runs a small version of the whole pipeline to check that everything works (about 15 minutes when GPUs are free).
 - `SUBMIT = False` only writes the inputs, task file and slurm script of the next job and stops; submit it yourself with `sbatch submission_scripts/<script>.sh` (or only the first tasks with `sbatch --array=1-2 ...`).
+
+### Expected run time (demo batch)
+
+The demo is the test run (`TEST_RUN = True`) on the 13 example structures in `input/01_input_structure/`: 10 RFdiffusionAA tasks (20 backbones), 2 LigandMPNN sequences per design, a permissive AF2 filter, and 2 designs predicted with AF3. The times below were measured on NVIDIA L40S GPUs with free slurm nodes. They include model loading and JIT compilation, but not queue time.
+
+| Step | Where | Demo batch | Approx. time |
+|---|---|---|---|
+| 1. Backbone generation: retinal isomerisation + sweep setup | notebook (CPU) | 13 structures | < 5 s |
+| 1. RFdiffusionAA | slurm, 10 GPU tasks in parallel | 20 backbones (2 per task) | 2-3 min per task, ~2-8 min wall time |
+| 2. Backbone scoring and filtering | notebook (CPU) | 20 backbones | ~20 s (~1 s per backbone) |
+| 3. Multistate setup (design positions, LigandMPNN inputs) | notebook (CPU) | 4 designs | < 5 s |
+| 3. LigandMPNN | slurm, 1 GPU task | 2 sequences per design | ~30 s (up to 2 min) |
+| 4. AF2 (monomer + complex) and filtering | slurm, 1 GPU task | ~8 sequences | ~1-2.5 min |
+| 5. AF3 prediction (single-sequence mode) | slurm, 2 GPU tasks (monomer, complex) | 2 designs | ~1.5 min |
+| 6. AF3 analysis and filtering | notebook (CPU) | 2 designs x 2 states | < 5 s |
+| **Total** | | | **~15-20 min** (plus slurm queue time) |
+
+The notebook checks slurm every `POLL_SECONDS` (60 s), so each submitted step takes about one minute longer than the job itself.
+
+A full run uses the default sweep, which has 520 RFdiffusionAA tasks (1,040 backbones from the 13 inputs), about 20-25 GPU-hours. Backbone scoring takes ~1 s per backbone (~15-20 min). The run time of the later steps depends on how many designs pass each filter, and the wall time depends mainly on how many GPUs the cluster gives you at once.
 
 ### Settings
 
